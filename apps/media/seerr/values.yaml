@@ -1,3 +1,7 @@
+image:
+  repository: git.rostor.cloud/jacobdanielrose/seerr
+  tag: preview-new-oidc
+
 ingress:
   enabled: true
   ingressClassName: "traefik"
