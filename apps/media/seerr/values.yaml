@@ -1,6 +1,15 @@
 image:
-  repository: git.rostor.cloud/jacobdanielrose/seerr
+  # Chart composes "{{ registry }}/{{ repository }}:{{ tag }}".
+  # Forgejo's OCI registry is private, so a pull secret is required
+  # (create one with: kubectl create secret docker-registry forgejo-registry
+  #   -n jellyfin --docker-server=git.rostor.cloud \
+  #   --docker-username=<bot> --docker-password=<access-token>).
+  registry: git.rostor.cloud
+  repository: jacobdanielrose/seerr
   tag: preview-new-oidc
+
+imagePullSecrets:
+  - name: forgejo-registry
 
 ingress:
   enabled: true
