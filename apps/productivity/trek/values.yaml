@@ -1,0 +1,89 @@
+# Values for the official TREK chart (trek/trek 5.2.2, appVersion 5.2.2).
+# Chart source: https://github.com/liketrek/TREK/tree/main/charts/trek
+# Chart repo:   https://chart.liketrek.com
+#
+# TREK is the travel planner (trips, bookings, budgets, packing lists,
+# journals). It runs as a single replica with SQLite on a Longhorn volume --
+# the chart's default -- because TREK keeps rate limits, pending codes, the
+# permission cache and WebSocket connections in memory. Do not raise
+# `replicaCount`; see the chart README.
+
+image:
+  repository: mauriceboe/trek
+  tag: "5.2.2"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 3000
+
+env:
+  NODE_ENV: production
+  PORT: "3000"
+  TZ: America/New_York
+  LOG_LEVEL: info
+
+  # Public origin. Required once OIDC is enabled: TREK derives its redirect
+  # URI from this and the IdP must have the exact same value registered.
+  APP_URL: https://trek.rostor.cloud
+  ALLOWED_ORIGINS: https://trek.rostor.cloud
+
+  # Traefik terminates TLS. TRUST_PROXY is what makes FORCE_HTTPS see the
+  # forwarded proto correctly (otherwise TREK thinks the request is plain
+  # HTTP and redirect-loops).
+  TRUST_PROXY: "1"
+  FORCE_HTTPS: "true"
+  HSTS_INCLUDE_SUBDOMAINS: "false"
+
+  # Integrations (Immich, NAS) live on RFC-1918 addresses, which TREK blocks
+  # by default to protect against SSRF. Allow them so trip cover photos can
+  # be pulled from the local Immich instance.
+  ALLOW_INTERNAL_NETWORK: "true"
+
+  # --- Authentik OIDC -----------------------------------------------------
+  # Provider/application slug in Authentik is `trek`. Redirect URI registered
+  # in Authentik must be exactly (TREK derives it from APP_URL):
+  #   https://trek.rostor.cloud/api/auth/oidc/callback
+  OIDC_ISSUER: https://authentik.rostor.cloud/application/o/trek/
+  # Authentik serves discovery on a non-standard path; without this override
+  # TREK builds `.../application/o/trek//.well-known/openid-configuration`
+  # and the discovery fails.
+  OIDC_DISCOVERY_URL: https://authentik.rostor.cloud/application/o/trek/.well-known/openid-configuration
+  OIDC_CLIENT_ID: "aSTEwCx9AcgYAJZ9EkDPrYUvWO35hI3IpUe406At"
+  OIDC_DISPLAY_NAME: Log in with Authentik
+  OIDC_SCOPE: openid email profile
+  # Leave password login available as a break-glass path.
+  OIDC_ONLY: "false"
+
+  # Place search stays on OpenStreetMap so no requests leave the house for
+  # the commercial TREK Places API.
+  TREK_PLACES_ENABLED: "false"
+  TREK_SERVICES: "off"
+
+# Secret values come from the SealedSecret in this directory, so the chart
+# must not render its own Secret object.
+existingSecret: trek-secrets
+generateEncryptionKey: false
+
+persistence:
+  enabled: true
+  data:
+    size: 5Gi
+    storageClassName: longhorn
+  uploads:
+    size: 10Gi
+    storageClassName: longhorn
+
+ingress:
+  enabled: false
+
+# Chart Ingress disabled; Traefik exposure is defined in ingress.yaml in this
+# directory so the cert-manager annotation and TLS secret naming match the
+# rest of the repo.
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    memory: 1Gi

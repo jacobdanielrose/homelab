@@ -1,0 +1,29 @@
+---
+# Traefik exposure for TREK. The chart's own `ingress` block is disabled in
+# values.yaml so the annotations and TLS secret name match the rest of the
+# repo (letsencrypt-prod + `{service}-tls`).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trek
+  namespace: trek
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - trek.rostor.cloud
+      secretName: trek-tls
+  rules:
+    - host: trek.rostor.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: trek
+                port:
+                  name: http

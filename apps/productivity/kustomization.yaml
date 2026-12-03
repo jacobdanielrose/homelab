@@ -21,3 +21,4 @@ resources:
   - airvault-app.yaml
   - vaultwarden-app.yaml
   - airtrail-app.yaml
+  - trek-app.yaml
