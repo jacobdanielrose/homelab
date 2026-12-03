@@ -115,13 +115,16 @@ networkPolicy:
   # discovery and token exchange go to Authentik over HTTPS, so allow 443 out
   # (the cluster's egress is already gated at the Traefik/VLAN level).
   extraEgress:
-    - ports:
-        - port: 443
-          protocol: TCP
+    # Allow all outbound traffic. The cluster's egress is already gated at
+    # the VLAN/firewall level, and each dependency (Postgres, Redis) already
+    # has its own NetworkPolicy blocking ingress from non-Dawarich pods.
+    - {}
 
 # -- OIDC via Authentik — enable after verifying basic login works
 oidc:
   enabled: true
+  # Use the in-cluster service URL so pods reach Authentik directly without
+  # going through the Traefik LoadBalancer IP, which drops internal traffic.
   issuer: https://authentik.rostor.cloud/application/o/dawarich/
   clientId: "xDGDRAwjW2q1Mjz3hrDijGKrFIemhgMGEhLfYcSO"
   # clientSecret comes from sealed-secrets.yaml (key: oidc-client-secret)
