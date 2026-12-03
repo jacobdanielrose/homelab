@@ -18,7 +18,7 @@ image:
 server:
   port: 3000
   publicUrl: https://dawarich.rostor.cloud
-  timeZone: America/New_York
+  timeZone: Europe/Zurich
 
 # -- Initial admin account — only used on first boot when no users exist.
 # The password is provided via a SealedSecret (see sealed-secrets.yaml).

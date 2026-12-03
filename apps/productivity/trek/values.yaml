@@ -20,7 +20,7 @@ service:
 env:
   NODE_ENV: production
   PORT: "3000"
-  TZ: America/New_York
+  TZ: Europe/Zurich
   LOG_LEVEL: info
 
   # Public origin. Required once OIDC is enabled: TREK derives its redirect

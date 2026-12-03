@@ -1,5 +1,5 @@
 env:
-  TZ: Europe/Berlin
+  TZ: Europe/Zurich
   DNS_SERVER_ADMIN_PASSWORD:
     valueFrom:
       secretKeyRef:

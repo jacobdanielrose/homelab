@@ -22,7 +22,7 @@ recoveryMode:
   enabled: false
 
 extraEnv:
-  TZ: Europe/Berlin
+  TZ: Europe/Zurich
   # Public URL Stalwart publishes to clients. Without it the server derives
   # URLs from its own hostname, so OAuth/sign-in redirects point at the pod
   # (https://stalwart-mail-stalwart-0/login?...) instead of the real domain.
