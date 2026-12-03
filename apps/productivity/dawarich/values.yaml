@@ -136,6 +136,3 @@ oidc:
   emailField: email
   buttonTitle: Log in with Authentik
   autoLogin: false
-  # Allow users who sign in via OIDC to have their account created instantly.
-  # Without this, an admin must create their account first.
-  autoRegister: true
