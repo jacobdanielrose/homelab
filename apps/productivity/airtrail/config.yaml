@@ -18,6 +18,6 @@ data:
   OAUTH_TOKEN_ENDPOINT_AUTH_METHOD: "client_secret_post"
   OAUTH_SCOPE: "openid profile email"
   OAUTH_AUTO_REGISTER: "true"
-  OAUTH_AUTO_LOGIN: "true"
+  OAUTH_AUTO_LOGIN: "false"
   OAUTH_HIDE_PASSWORD_FORM: "false"
   OAUTH_BUTTON_TEXT: "Log in with Authentik"
