@@ -91,16 +91,16 @@ networkPolicy:
           kubernetes.io/metadata.name: traefik
 
 # -- OIDC via Authentik — enable after verifying basic login works
-# oidc:
-#   enabled: true
-#   issuer: https://authentik.rostor.cloud/application/o/dawarich/
-#   clientId: ""  # TODO: fill from Authentik provider
-#   # clientSecret comes from sealed-secrets.yaml (key: oidc-client-secret)
-#   existingSecret: dawarich-secrets
-#   clientSecretKey: oidc-client-secret
-#   scope: openid profile email
-#   uidField: sub
-#   nameField: name
-#   emailField: email
-#   buttonTitle: Log in with Authentik
-#   autoLogin: false
+ oidc:
+   enabled: true
+   issuer: https://authentik.rostor.cloud/application/o/dawarich/
+   clientId: "xDGDRAwjW2q1Mjz3hrDijGKrFIemhgMGEhLfYcSO" 
+   # clientSecret comes from sealed-secrets.yaml (key: oidc-client-secret)
+   existingSecret: dawarich-secrets
+   clientSecretKey: oidc-client-secret
+   scope: openid profile email
+   uidField: sub
+   nameField: name
+   emailField: email
+   buttonTitle: Log in with Authentik
+   autoLogin: false
