@@ -30,6 +30,15 @@ bootstrap:
 # -- Bundled PostGIS (PostgreSQL 18 with PostGIS 3.6)
 postgresql:
   enabled: true
+  # Pin the passwords via a SealedSecret instead of letting the subchart
+  # auto-generate them. The subchart uses lookup+randAlphaNum, and under
+  # ArgoCD (which renders with `helm template`) a re-render generates a NEW
+  # password while the PVC keeps the old one -- the pod then loops on
+  # "password authentication failed for user postgres".
+  auth:
+    existingSecret: dawarich-postgresql-auth
+    existingSecretPostgresPasswordKey: postgres-password
+    existingSecretUserPasswordKey: user-password
   persistence:
     enabled: true
     size: 10Gi
