@@ -79,7 +79,7 @@ apps/
                             # prowlarr, bazarr, bookbounty, gluetun)
   productivity/             # Nextcloud, Outline, Homarr, Sure, Ollama, Open WebUI,
                             # Forgejo, n8n, Synapse, SearXNG, Karakeep, Paperless,
-                            # Paperless-GPT, Stirling PDF, AirVault, Stalwart,
+                            # Stirling PDF, AirVault, Stalwart,
                             # Bulwark, Vaultwarden, Ghost
 ansible/                    # Playbooks + roles for bare-metal → K3s → ArgoCD
 runbooks/                   # Operational runbooks (e.g. complete-strip.md)
@@ -229,10 +229,14 @@ Variants seen in the repo:
   denies the render node, `open()` returns EPERM and Vulkan/Level-Zero report
   zero devices. Always request the extended resource instead.
 - Ollama drives the card through **Vulkan** (`OLLAMA_VULKAN=1`) and is pinned to
-  `rostor-worker-node-1`. The otwld chart's `ollama.gpu` block only understands
-  `nvidia`/`amd`, so the GPU is requested in `resources.limits` directly.
+  `rostor-worker-node-1` by required node affinity. The otwld chart's
+  `ollama.gpu` block only understands `nvidia`/`amd`, so the GPU is requested in
+  `resources.limits` directly with `gpu.intel.com/xe: 1`.
+- Ollama's memory limit is 32Gi (`resources.limits.memory: 32Gi`) to allow for
+  mmap'd model weights.
 - There is **no NVIDIA stack** (no device plugin, no container toolkit); the
   `nvidia` / `nvidia-experimental` RuntimeClasses come from k3s and are unused.
+- See `docs/gpu.md` for full setup details.
 
 ### Enabling / disabling an app
 - An app is deployed **only** if its `{service}-app.yaml` is listed under
@@ -322,35 +326,35 @@ python3 scripts/create-app-password.py user@example.com \
   `apps/media/arr-stack/`, not top-level apps.
 - `docs/` is gitignored, so it can lag behind the manifests. **Manifests are the
   source of truth**; docs are commentary.
-- `docs/kubernetes.md` and `docs/issues.md` are stale on `rostor-worker-node-1`:
-  it now *does* have a Longhorn disk (replicas split 96/96 with worker-node-0)
-  and it holds the cluster's only GPU (Intel Arc Pro B50).
-- `docs/scripts.md` lists backup/restore scripts that have been **removed** from
-  `scripts/`. Only `create-app-password.py` remains.
+- All docs have been refreshed (2026-12-03). Nodes run **Fedora Linux 44** (not
+  Flatcar), `rostor-worker-node-1` has a Longhorn disk (both workers average
+  ~457-482 Gi free), and the GPU doc lives at `docs/gpu.md`.
+- `docs/scripts.md` now reflects only `create-app-password.py`.
+- Ghost in `apps/productivity/ghost/` has manifests but is **not active** —
+  don't wire it into the kustomization unless asked.
 
 ---
 
 ## 10. Known operational issues (from `docs/issues.md`)
 
-1. **THP-induced node flapping** — Transparent HugePages `always` on workload
-   nodes causes `NotReady` flips under I/O load. Runtime fix:
-   `echo never > /sys/kernel/mm/transparent_hugepage/{enabled,defrag}`.
-   **Not persistent** across reboots (immutable OS) — a systemd tmpfiles unit is
-   still TODO.
+1. **THP-induced node flapping** — Transparent HugePages `always` causes
+   `NotReady` flips under I/O load. Runtime fix:
+   `echo never | sudo tee /sys/kernel/mm/transparent_hugepage/{enabled,defrag}`.
+   **Not persistent** across reboots (Fedora resets on boot) — a systemd
+   tmpfiles unit is still TODO.
 2. **Multi-Attach errors on RWO Longhorn volumes** — symptom of pod reschedules,
    not a root cause; resolves in ~30 s.
 3. **Longhorn snapshot data loss** — no backup target configured, no recurring
    jobs, no Velero. `snapshotRevert` requires a detached volume; force-detaching
    can purge the snapshot chain. **Backups are the biggest open gap.**
-4. **Redis split-brain** (Sure) — manual `SLAVEOF` + label fix.
-5. **Host DNS single point of failure** — nodes resolve only via CoreDNS ClusterIP;
-   no external fallback. Managed by systemd-resolved, so `/etc/resolv.conf` edits
-   don't stick.
-6. **`InvalidDiskCapacity 0`** — benign containerd 2.x + immutable-OS bug. Ignore.
+4. **Redis split-brain** (Sure) — resolved. Manual `SLAVEOF` + label fix.
+5. **Host DNS single point of failure** — mitigated with router fallback resolver
+   via `ansible/roles/hosts`. Circular dependency remains.
+6. **`InvalidDiskCapacity 0`** — benign containerd 2.x bug. Ignore.
 7. **Journal corruption after hard crash** — previous-boot logs are lost.
-8. **Longhorn replica imbalance** — one worker has no Longhorn disk; all replicas
-   sit on the other two nodes. Fix: label the node
-   `node.longhorn.io/create-default-disk=true`, then rebalance.
+8. **Longhorn replica imbalance** — **resolved.** `rostor-worker-node-1` now has
+   a default disk (`node.longhorn.io/create-default-disk=true`), and replicas
+   are balanced across both workers.
 
 ---
 
@@ -422,6 +426,7 @@ Commit message style: imperative subject, ≤72 chars, optional body explaining
 | Auth, TLS, secrets, firewall | `docs/security.md` |
 | Prometheus/Loki/Grafana setup | `docs/monitoring.md` |
 | CPU/memory limits per app | `docs/resource-limits.md` |
+| GPU (Intel Arc) setup | `docs/gpu.md` |
 | GitOps flow, app structure | `docs/gitops.md` |
 | Backup scripts | `docs/scripts.md` |
 | Known issues | `docs/issues.md` |
