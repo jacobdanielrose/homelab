@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: airtrail-secret
+  namespace: airtrail
+type: Opaque
+stringData:
+  DB_PASSWORD: "changeme-before-sealing"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: airtrail-config
+  namespace: airtrail
+data:
+  ORIGIN: "https://airtrail.rostor.cloud"
+  DB_HOST: "airtrail-postgres"
+  DB_PORT: "5432"
+  DB_NAME: "airtrail"
+  DB_USERNAME: "airtrail"
+  UPLOAD_LOCATION: "/app/uploads"
+  BODY_SIZE_LIMIT: "20M"
+  ADDRESS_HEADER: "X-Forwarded-For"
+  # OIDC / Authentik — set this up after getting client credentials from Authentik
+  # OAUTH_ENABLED: "true"
+  # OAUTH_ISSUER_URL: "https://authentik.rostor.cloud/application/o/airtrail/.well-known/openid-configuration"
+  # OAUTH_CLIENT_ID: ""
+  # OAUTH_TOKEN_ENDPOINT_AUTH_METHOD: "client_secret_post"
+  # OAUTH_SCOPE: "openid profile email"
+  # OAUTH_AUTO_REGISTER: "true"
+  # OAUTH_AUTO_LOGIN: "true"
+  # OAUTH_HIDE_PASSWORD_FORM: "true"
+  # OAUTH_BUTTON_TEXT: "Log in with Authentik"

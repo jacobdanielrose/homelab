@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: airtrail-tls
+  namespace: airtrail
+spec:
+  secretName: airtrail-tls
+  dnsNames:
+    - airtrail.rostor.cloud
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
