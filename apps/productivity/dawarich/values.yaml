@@ -53,6 +53,12 @@ postgresql:
 # -- Bundled Redis
 redis:
   enabled: true
+  # Pin the password via a SealedSecret for the same reason as Postgres: the
+  # subchart auto-generates with randAlphaNum, and a re-render under ArgoCD
+  # desyncs it from the value the Redis volume was initialised with.
+  auth:
+    existingSecret: dawarich-redis-auth
+    existingSecretPasswordKey: redis-password
 
 # -- Persistent local storage (attachments, imports, public assets)
 persistence:
