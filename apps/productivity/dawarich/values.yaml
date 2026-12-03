@@ -60,6 +60,13 @@ redis:
     existingSecret: dawarich-redis-auth
     existingSecretPasswordKey: redis-password
 
+# -- Retained Rails/OTP identity keys. Pinned in a SealedSecret for the same
+# determinism reason as the DB passwords. A mismatch between these keys and
+# the data in PostGIS blocks startup ("identity marker exists with an empty
+# user database"), so they must be stable across re-renders.
+identity:
+  existingSecret: dawarich-identity
+
 # -- Persistent local storage (attachments, imports, public assets)
 persistence:
   enabled: true
@@ -104,6 +111,13 @@ networkPolicy:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: traefik
+  # The default egress policy only allows Postgres, Redis and DNS. OIDC
+  # discovery and token exchange go to Authentik over HTTPS, so allow 443 out
+  # (the cluster's egress is already gated at the Traefik/VLAN level).
+  extraEgress:
+    - ports:
+        - port: 443
+          protocol: TCP
 
 # -- OIDC via Authentik — enable after verifying basic login works
 oidc:
@@ -113,6 +127,10 @@ oidc:
   # clientSecret comes from sealed-secrets.yaml (key: oidc-client-secret)
   existingSecret: dawarich-secrets
   clientSecretKey: oidc-client-secret
+  # Explicit: Dawarich otherwise falls back to http://localhost:3000 for the
+  # callback, which Authentik rejects. Register this exact value as the
+  # provider's redirect URI.
+  redirectUri: https://dawarich.rostor.cloud/users/auth/openid_connect/callback
   scope: openid profile email
   uidField: sub
   nameField: name
