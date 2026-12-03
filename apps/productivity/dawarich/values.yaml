@@ -123,16 +123,12 @@ networkPolicy:
 # -- OIDC via Authentik — enable after verifying basic login works
 oidc:
   enabled: true
-  # Use the in-cluster service URL so pods reach Authentik directly without
-  # going through the Traefik LoadBalancer IP, which drops internal traffic.
   issuer: https://authentik.rostor.cloud/application/o/dawarich/
   clientId: "xDGDRAwjW2q1Mjz3hrDijGKrFIemhgMGEhLfYcSO"
   # clientSecret comes from sealed-secrets.yaml (key: oidc-client-secret)
   existingSecret: dawarich-secrets
   clientSecretKey: oidc-client-secret
-  # Explicit: Dawarich otherwise falls back to http://localhost:3000 for the
-  # callback, which Authentik rejects. Register this exact value as the
-  # provider's redirect URI.
+  # Redirect URI registered in Authentik must match this exactly.
   redirectUri: https://dawarich.rostor.cloud/users/auth/openid_connect/callback
   scope: openid profile email
   uidField: sub
@@ -140,3 +136,6 @@ oidc:
   emailField: email
   buttonTitle: Log in with Authentik
   autoLogin: false
+  # Allow users who sign in via OIDC to have their account created instantly.
+  # Without this, an admin must create their account first.
+  autoRegister: true
