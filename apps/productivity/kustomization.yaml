@@ -22,3 +22,4 @@ resources:
   - vaultwarden-app.yaml
   - airtrail-app.yaml
   - trek-app.yaml
+  - dawarich-app.yaml

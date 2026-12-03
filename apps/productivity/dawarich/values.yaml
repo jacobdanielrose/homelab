@@ -1,0 +1,106 @@
+# Values for the HelmForge `dawarich` chart (1.1.3, appVersion 1.23.0 — but the
+# image tag is overridden to 1.24.0 below).
+# Chart source:  https://github.com/helmforgedev/charts/tree/main/charts/dawarich
+# Chart repo:    https://repo.helmforge.dev
+# Chart docs:    https://helmforge.dev/docs/charts/dawarich
+#
+# Dawarich is a private location history tracker with PostGIS and authenticated
+# Redis. Rails, Sidekiq and the NGINX proxy run in a single Recreate Pod so
+# local attachments and watched imports have consistent storage ownership.
+
+image:
+  repository: docker.io/freikin/dawarich
+  tag: 1.24.0
+  pullPolicy: IfNotPresent
+
+# -- Public origin. Required in production: Dawarich uses this for links,
+# redirects, and deriving the OIDC callback URI.
+server:
+  port: 3000
+  publicUrl: https://dawarich.rostor.cloud
+  timeZone: America/New_York
+
+# -- Initial admin account — only used on first boot when no users exist.
+# The password is provided via a SealedSecret (see sealed-secrets.yaml).
+bootstrap:
+  email: admin@example.com
+  existingSecret: dawarich-bootstrap
+  passwordKey: admin-password
+
+# -- Bundled PostGIS (PostgreSQL 18 with PostGIS 3.6)
+postgresql:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+# -- Bundled Redis
+redis:
+  enabled: true
+
+# -- Persistent local storage (attachments, imports, public assets)
+persistence:
+  enabled: true
+  size: 20Gi
+  storageClass: longhorn
+  retain: true
+
+# -- NGINX proxy: allow larger GPX/KML uploads
+proxy:
+  bodySize: 200m
+
+# -- Resources for the main Rails + Sidekiq + NGINX pod
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    memory: 3Gi
+
+# -- Ingress via Traefik + letsencrypt-prod
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/proxy-body-size: "200m"
+  hosts:
+    - host: dawarich.rostor.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: dawarich-tls
+      hosts:
+        - dawarich.rostor.cloud
+
+# -- NetworkPolicy: allow Traefik ingress
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
+
+# -- OIDC via Authentik — enable after verifying basic login works
+# oidc:
+#   enabled: true
+#   issuer: https://authentik.rostor.cloud/application/o/dawarich/
+#   clientId: ""  # TODO: fill from Authentik provider
+#   # clientSecret comes from sealed-secrets.yaml (key: oidc-client-secret)
+#   existingSecret: dawarich-secrets
+#   clientSecretKey: oidc-client-secret
+#   scope: openid profile email
+#   uidField: sub
+#   nameField: name
+#   emailField: email
+#   buttonTitle: Log in with Authentik
+#   autoLogin: false

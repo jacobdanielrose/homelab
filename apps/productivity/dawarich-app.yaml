@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dawarich
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # HelmForge chart repository.
+    - repoURL: https://repo.helmforge.dev
+      chart: dawarich
+      targetRevision: 1.1.3
+      helm:
+        valueFiles:
+          - $values/apps/productivity/dawarich/values.yaml
+    - repoURL: https://github.com/jacobdanielrose/homelab.git
+      targetRevision: HEAD
+      ref: values
+    # Extra manifests for this app (Certificate, SealedSecret).
+    - repoURL: https://github.com/jacobdanielrose/homelab.git
+      targetRevision: HEAD
+      path: apps/productivity/dawarich
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dawarich
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
