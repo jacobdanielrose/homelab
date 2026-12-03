@@ -22,11 +22,6 @@ server:
 
 # -- Initial admin account — only used on first boot when no users exist.
 # The password is provided via a SealedSecret (see sealed-secrets.yaml).
-bootstrap:
-  email: admin@example.com
-  existingSecret: dawarich-bootstrap
-  passwordKey: admin-password
-
 # -- Bundled PostGIS (PostgreSQL 18 with PostGIS 3.6)
 postgresql:
   enabled: true
@@ -91,7 +86,7 @@ ingress:
   enabled: true
   ingressClassName: traefik
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-staging
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/proxy-body-size: "200m"
   hosts:
