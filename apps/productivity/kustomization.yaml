@@ -20,3 +20,4 @@ resources:
   - stirlingpdf-app.yaml
   - airvault-app.yaml
   - vaultwarden-app.yaml
+  - airtrail-app.yaml

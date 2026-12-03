@@ -62,7 +62,7 @@ apps/
                             # prowlarr, bazarr, bookbounty, gluetun + qBittorrent)
   productivity/             # Nextcloud, Outline, Homarr, Sure, Ollama, Open WebUI,
                             # Forgejo, n8n, Synapse, SearXNG, Karakeep, Paperless,
-                            # Paperless-AI, Stirling PDF, AirVault,
+                            # Paperless-AI, Stirling PDF, AirVault, AirTrail,
                             # Stalwart, Bulwark, Vaultwarden, Ghost (staged)
 scripts/                    # Manual utility scripts (create-app-password.py)
 docs/                       # GITIGNORED — real hostnames/IPs live here
@@ -117,6 +117,7 @@ docs/                       # GITIGNORED — real hostnames/IPs live here
 | | Paperless-AI | paperless-ai.example.lab | :white_check_mark: |
 
 | | Stirling PDF | stirlingpdf.example.cloud | :white_check_mark: |
+| | AirTrail (flights) | airtrail.example.cloud | :white_check_mark: |
 | | AirVault (iOS backup) | airvault.example.lab | :white_check_mark: |
 | | Stalwart Mail | mail.example.cloud | :white_check_mark: |
 | | Bulwark Webmail | webmail.example.cloud | :white_check_mark: |

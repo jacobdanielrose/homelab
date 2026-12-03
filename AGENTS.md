@@ -79,7 +79,7 @@ apps/
                             # prowlarr, bazarr, bookbounty, gluetun)
   productivity/             # Nextcloud, Outline, Homarr, Sure, Ollama, Open WebUI,
                             # Forgejo, n8n, Synapse, SearXNG, Karakeep, Paperless,
-                            # Stirling PDF, AirVault, Stalwart,
+                            # Stirling PDF, AirVault, AirTrail, Stalwart,
                             # Bulwark, Vaultwarden, Ghost
 ansible/                    # Playbooks + roles for bare-metal → K3s → ArgoCD
 runbooks/                   # Operational runbooks (e.g. complete-strip.md)
