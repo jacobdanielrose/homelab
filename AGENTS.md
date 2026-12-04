@@ -269,6 +269,27 @@ Sealed secrets are scoped to namespace + name; renaming either requires re-seali
 - `docs/security.md` describes a global forward-auth middleware; in practice
   per-app OIDC is what's deployed. Verify before assuming.
 
+### First-user bootstrapping for new OIDC-capable apps
+
+When adding a service that supports SSO/OIDC, document how the first user
+account gets created and whether that account is special:
+
+- **First user via SSO becomes admin** — the first person to log in via
+  Authentik (or any SSO provider) is automatically made an admin. No manual
+  step needed. Examples: Outpost, some self-service apps.
+- **Separate initial admin account** — the app requires an admin account to
+  be created *before* any SSO user is admitted. This may be set up via:
+  - env vars at first boot (e.g. `ADMIN_EMAIL`, `ADMIN_PASSWORD`),
+  - a setup wizard on first HTTP visit,
+  - a CLI command run against the pod,
+  - or a default credential hardcoded in the chart.
+- **No default admin, registration only** — the app has no built-in admin
+  concept; the Authentik user becomes the first tenant/owner by being first
+  to register.
+
+Always specify which pattern the service uses in the commit message or in a
+values.yaml comment so the operator knows what to expect before enabling SSO.
+
 ---
 
 ## 7. Ansible layer
