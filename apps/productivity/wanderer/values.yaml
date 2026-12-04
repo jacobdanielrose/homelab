@@ -10,7 +10,7 @@ web:
   origin: https://wanderer.rostor.cloud
   ingress:
     enabled: true
-    ingressClassName: traefik
+    className: traefik
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt-staging  # TODO: switch to prod after verification
       traefik.ingress.kubernetes.io/router.entrypoints: websecure
