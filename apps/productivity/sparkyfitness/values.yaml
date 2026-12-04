@@ -3,12 +3,12 @@
 # Chart: oci://ghcr.io/codewithcj/charts/sparkyfitness (1.13.2)
 # =============================================================================
 
-# -- Ingress via Traefik + letsencrypt-staging
+# -- Ingress via Traefik + letsencrypt-prod
 ingress:
   enabled: true
   className: traefik
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-staging
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
   hosts:
     - host: fitness.rostor.cloud
@@ -38,8 +38,11 @@ config:
   # -- Extra trusted origins for port-forwarded local testing
   extraTrustedOrigins: "http://localhost:3004"
 
-  # -- Keep email/password login as a break-glass path alongside OIDC
-  forceEmailLogin: true
+  # -- Disable public signup (SSO auto-register only)
+  disableSignup: true
+  # -- Hide email/password login (SSO-only)
+  disableEmailLogin: true
+  forceEmailLogin: false
 
   # -- OIDC / Authentik
   oidc:
