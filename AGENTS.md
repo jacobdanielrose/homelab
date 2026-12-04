@@ -42,6 +42,13 @@ no `kubectl apply` for app changes, no SSH-and-edit.
 3. **`docs/` is gitignored** (`.gitignore`: "Private docs (not committed - copy to
    wiki)"). It contains real hostnames/IPs. Read it for context, but never copy
    its literal values into tracked files, and never `git add -f docs/`.
+
+3.5 **New public-facing TLS certs start with `letsencrypt-staging`.** Every new
+    `Certificate` manifests for a public domain must use `letsencrypt-staging` as
+    the issuer first. After verifying the cert is issued successfully, switch to
+    `letsencrypt-prod` in a follow-up commit. This avoids hitting Let's Encrypt
+    rate limits during development. The AGENTS.md entry in §6 already captures the
+    tier guidance — this rule is about the *ordering* of the rollout.
 4. **`ansible/inventory.yml` and `ansible/kubeconfig` are gitignored.** Only
    `inventory.yml.example` is tracked. Never commit real inventory.
 5. **Every new app must be registered in its category `kustomization.yaml`** or

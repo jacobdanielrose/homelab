@@ -24,3 +24,4 @@ resources:
   - trek-app.yaml
   - dawarich-app.yaml
   - sparkyfitness-app.yaml
+  - wanderer-app.yaml

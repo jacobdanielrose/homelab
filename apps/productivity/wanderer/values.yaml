@@ -1,0 +1,73 @@
+# Helm values for the Wanderer trail catalogue (chart 0.4.5, app v0.21.2).
+# Chart source:  oci://ghcr.io/nabsku/charts/wanderer
+# Chart docs:    https://github.com/Nabsku/wanderer-helm#readme
+#
+# Wanderer is a self-hosted trail catalogue (GPS/GPX) with a PocketBase
+# database and Meilisearch index. Three workloads: web, database, search.
+
+# -- Public origin. Required: controls CORS, cookies, and federation URLs.
+web:
+  origin: https://wanderer.rostor.cloud
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-staging  # TODO: switch to prod after verification
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    hosts:
+      - host: wanderer.rostor.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wanderer-tls
+        hosts:
+          - wanderer.rostor.cloud
+  persistence:
+    storageClass: longhorn
+    size: 20Gi
+  config:
+    # Must be reachable by both the browser and the web pod. Since the
+    # database ingress is disabled below, use the in-cluster Service URL.
+    publicPocketbaseURL: http://wanderer-database:8090
+    disableSignup: true
+    privateInstance: true
+    bodySizeLimit: "209715200"  # 200 MiB — allow GPX/KML uploads
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+database:
+  ingress:
+    enabled: false
+  persistence:
+    data:
+      storageClass: longhorn
+      size: 10Gi
+    plugins:
+      storageClass: longhorn
+      size: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+search:
+  persistence:
+    storageClass: longhorn
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+# The chart generates secrets at install time and preserves them across
+# upgrades via Helm lookup. For initial deployment, let the chart manage
+# its own Secret; no external SealedSecret needed yet.
