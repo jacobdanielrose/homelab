@@ -130,4 +130,4 @@ oidc:
   nameField: name
   emailField: email
   buttonTitle: Log in with Authentik
-  autoLogin: false
+  autoLogin: true
