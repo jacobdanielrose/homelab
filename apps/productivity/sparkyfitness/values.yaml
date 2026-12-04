@@ -1,0 +1,130 @@
+# =============================================================================
+# SparkyFitness Helm values
+# Chart: oci://ghcr.io/codewithcj/charts/sparkyfitness (1.13.2)
+# =============================================================================
+
+# -- Ingress via Traefik + letsencrypt-staging
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  hosts:
+    - host: fitness.rostor.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: sparkyfitness-tls
+      hosts:
+        - fitness.rostor.cloud
+  # The frontend nginx already proxies /api, /uploads, /health-data, and /mcp
+  # to the server. Leave serverPaths empty to keep a single Ingress rule.
+  # serverPaths:
+  #   - /api
+  #   - /uploads
+
+# -- App configuration
+config:
+  # -- Public URL — used as the fallback for CORS and redirects
+  frontendUrl: "https://fitness.rostor.cloud"
+
+  # -- Admin email for the auto-created admin user
+  adminEmail: "jacob@rostor.cloud"
+
+  # -- Allow CORS from private network ranges (needed with local DNS)
+  allowPrivateNetworkCors: true
+  # -- Extra trusted origins for port-forwarded local testing
+  extraTrustedOrigins: "http://localhost:3004"
+
+  # -- Keep email/password login as a break-glass path alongside OIDC
+  forceEmailLogin: true
+
+  # -- OIDC / Authentik (leave disabled until the Authentik provider is created)
+  oidc:
+    enabled: false
+    providerSlug: sparkyfitness
+    providerName: "Authentik"
+    issuerUrl: "https://authentik.rostor.cloud/application/o/sparkyfitness/"
+    scope: "openid email profile"
+    autoRegister: true
+    autoRedirect: false
+    secrets:
+      existingSecret: "sparkyfitness-oidc"
+      existingSecretKeys:
+        clientId: client_id
+        clientSecret: client_secret
+
+  # -- SMTP / email (disabled by default)
+  email:
+    enabled: false
+
+  # -- Garmin Connect (disabled by default)
+  garmin:
+    enabled: false
+
+# -- Server config
+server:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  persistence:
+    backup:
+      size: 5Gi
+      storageClass: longhorn
+      accessMode: ReadWriteOnce
+    uploads:
+      size: 10Gi
+      storageClass: longhorn
+      accessMode: ReadWriteOnce
+
+# -- Frontend config
+frontend:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+# -- Bundled PostgreSQL with Longhorn storage
+postgresql:
+  enabled: true
+  image:
+    tag: 18.3-trixie
+  auth:
+    database: sparkyfitness
+    username: sparky_admin
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# -- PVC-backed pg_dumpall backups with daily/weekly/monthly retention
+databaseBackup:
+  enabled: true
+  schedule: "0 4 * * *"
+  persistence:
+    size: 10Gi
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+  retention:
+    days: 7
+    weeks: 5
+    months: 3

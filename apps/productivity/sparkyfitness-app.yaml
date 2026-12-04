@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sparkyfitness
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: oci://ghcr.io/codewithcj/charts/sparkyfitness
+      chart: sparkyfitness
+      targetRevision: 1.13.2
+      helm:
+        valueFiles:
+          - $values/apps/productivity/sparkyfitness/values.yaml
+    - repoURL: https://github.com/jacobdanielrose/homelab.git
+      targetRevision: HEAD
+      ref: values
+    # Local extra manifests (Certificate).
+    - repoURL: https://github.com/jacobdanielrose/homelab.git
+      targetRevision: HEAD
+      path: apps/productivity/sparkyfitness
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sparkyfitness
+  # Auto-generated secrets use Helm `lookup` to persist across upgrades.
+  # Since ArgoCD renders with `helm template` (no cluster access), every
+  # render produces new random data. Ignore the diff to avoid unnecessary
+  # sync loops (see the chart's own docs for this recommendation).
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      jsonPointers:
+        - /data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
