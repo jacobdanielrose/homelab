@@ -15,7 +15,7 @@ resources:
   - karakeep-app.yaml
   - paperless-app.yaml
   - paperless-ai-app.yaml
-  - bulwark-mail-app.yaml
+  # - bulwark-mail-app.yaml  # Disabled: SSO issues not resolved yet
   - stalwart-mail-app.yaml
   - stirlingpdf-app.yaml
   - airvault-app.yaml

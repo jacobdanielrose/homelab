@@ -40,6 +40,13 @@ env:
   # be pulled from the local Immich instance.
   ALLOW_INTERNAL_NETWORK: "true"
 
+  # --- SMTP (outbound via Stalwart) -----------------------------------------
+  SMTP_HOST: mail.rostor.cloud
+  SMTP_PORT: "587"
+  SMTP_USER: system@rostor.cloud
+  SMTP_FROM: Trek <system@rostor.cloud>
+  # SMTP_SKIP_TLS_VERIFY is not set (Stalwart's cert doesn't need skipping)
+
   # --- Authentik OIDC -----------------------------------------------------
   # Provider/application slug in Authentik is `trek`. Redirect URI registered
   # in Authentik must be exactly (TREK derives it from APP_URL):
