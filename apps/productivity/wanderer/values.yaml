@@ -30,7 +30,7 @@ web:
     # Must be reachable by both the browser and the web pod. Since the
     # database ingress is disabled below, use the in-cluster Service URL.
     publicPocketbaseURL: http://wanderer-database:8090
-    disableSignup: true
+    disableSignup: false
     privateInstance: true
     bodySizeLimit: "209715200"  # 200 MiB — allow GPX/KML uploads
   resources:
