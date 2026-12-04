@@ -71,3 +71,9 @@ search:
 # The chart generates secrets at install time and preserves them across
 # upgrades via Helm lookup. For initial deployment, let the chart manage
 # its own Secret; no external SealedSecret needed yet.
+#
+# First-user bootstrap: signups are disabled by default. To create the
+# initial admin account, temporarily set disableSignup to false, visit
+# wanderer.rostor.cloud, register, then revert and re-deploy. The first
+# registered user becomes the admin. This is the only way to create an
+# admin — there are no env vars or CLI for that.
