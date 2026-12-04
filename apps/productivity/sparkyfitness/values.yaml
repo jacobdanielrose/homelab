@@ -41,7 +41,7 @@ config:
   # -- Keep email/password login as a break-glass path alongside OIDC
   forceEmailLogin: true
 
-  # -- OIDC / Authentik (leave disabled until the Authentik provider is created)
+  # -- OIDC / Authentik
   oidc:
     enabled: true
     providerSlug: sparkyfitness
