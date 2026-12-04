@@ -6,7 +6,7 @@ metadata:
 spec:
   secretName: sparkyfitness-tls
   issuerRef:
-    name: letsencrypt-staging
+    name: letsencrypt-prod
     kind: ClusterIssuer
   dnsNames:
     - fitness.rostor.cloud
