@@ -31,7 +31,7 @@ config:
   frontendUrl: "https://fitness.rostor.cloud"
 
   # -- Admin email for the auto-created admin user
-  adminEmail: "jacob@rostor.cloud"
+  adminEmail: "admin@rostor.cloud"
 
   # -- Allow CORS from private network ranges (needed with local DNS)
   allowPrivateNetworkCors: true
