@@ -43,7 +43,7 @@ config:
 
   # -- OIDC / Authentik (leave disabled until the Authentik provider is created)
   oidc:
-    enabled: false
+    enabled: true
     providerSlug: sparkyfitness
     providerName: "Authentik"
     issuerUrl: "https://authentik.rostor.cloud/application/o/sparkyfitness/"
