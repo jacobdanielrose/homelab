@@ -55,8 +55,9 @@ resources:
     memory: 4Gi
   limits:
     gpu.intel.com/xe: 1
-    # Headroom for mmap'd weights if a model does not fit in the 16 GB VRAM.
-    memory: 32Gi
+    # 24Gi: headroom for mmap'd weights if a model does not fit in 16 GB VRAM,
+    # while reducing memory overcommit on the node (was 32Gi).
+    memory: 24Gi
 
 affinity:
   nodeAffinity:
