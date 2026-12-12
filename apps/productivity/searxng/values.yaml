@@ -58,6 +58,7 @@ networkPolicy:
       - traefik
       - open-webui
       - n8n
+      - homarr
 
 valkey:
   enabled: true
