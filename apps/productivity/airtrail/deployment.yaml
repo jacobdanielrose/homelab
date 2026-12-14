@@ -37,7 +37,7 @@ spec:
               memory: 64Mi
       containers:
         - name: airtrail
-          image: johly/airtrail:v3.14.0
+          image: johly/airtrail:v3.15.0
           ports:
             - name: http
               containerPort: 3000

@@ -37,7 +37,7 @@ spec:
       initContainers: []
       containers:
         - name: intel-gpu-plugin
-          image: intel/intel-gpu-plugin:0.37.1
+          image: intel/intel-gpu-plugin:0.37.3
           imagePullPolicy: IfNotPresent
           args:
             # Time-slice the single Arc into 2 slots so two pods can each hold
