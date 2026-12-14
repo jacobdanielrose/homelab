@@ -10,7 +10,7 @@ spec:
     # https://github.com/liketrek/TREK/tree/main/charts/trek
     - repoURL: https://chart.liketrek.com
       chart: trek
-      targetRevision: 5.2.2
+      targetRevision: 5.3.0
       helm:
         valueFiles:
           - $values/apps/productivity/trek/values.yaml
