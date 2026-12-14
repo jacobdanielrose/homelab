@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: oci://ghcr.io/littleoffice/charts/searxng
       chart: searxng
-      targetRevision: 2.1.2
+      targetRevision: 2.1.3
       helm:
         valueFiles:
           - $values/apps/productivity/searxng/values.yaml
