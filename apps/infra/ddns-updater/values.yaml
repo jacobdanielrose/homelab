@@ -1,0 +1,43 @@
+# DDNS Updater - keeps Cloudflare DNS in sync with the router's dynamic public IP.
+# Updates the wildcard *.rostor.cloud A record when the WAN IP changes.
+# Chart: https://github.com/qdm12/ddns-updater (qmcgaw/ddns-updater)
+#
+# The Cloudflare API token is stored in a SealedSecret (see sealed-secrets.yaml)
+# and mounted as config.json via existingSecret.
+
+config:
+  settings: []
+  existingSecret: ddns-updater-config
+  existingSecretKey: config.json
+
+ddns:
+  period: 5m
+  httpTimeout: 10s
+  publicIpFetchers: all
+  updateCooldownPeriod: 5m
+  logLevel: info
+
+persistence:
+  enabled: true
+  size: 256Mi
+  storageClass: longhorn
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  hosts:
+    - host: ddns.rostor.lab
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - ddns.rostor.lab
+      secretName: ddns-updater-tls
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

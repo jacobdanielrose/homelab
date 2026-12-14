@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ddns-updater
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://repo.helmforge.dev
+      chart: ddns-updater
+      targetRevision: 1.4.14
+      helm:
+        valueFiles:
+          - $values/apps/infra/ddns-updater/values.yaml
+    - repoURL: https://github.com/jacobdanielrose/homelab.git
+      targetRevision: HEAD
+      ref: values
+    - repoURL: https://github.com/jacobdanielrose/homelab.git
+      targetRevision: HEAD
+      path: apps/infra/ddns-updater
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ddns-updater
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

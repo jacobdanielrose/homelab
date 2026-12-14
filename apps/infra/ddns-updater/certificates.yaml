@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ddns-updater-tls
+  namespace: ddns-updater
+spec:
+  secretName: ddns-updater-tls
+  dnsNames:
+    - ddns.rostor.lab
+  issuerRef:
+    name: rostor-internal
+    kind: ClusterIssuer

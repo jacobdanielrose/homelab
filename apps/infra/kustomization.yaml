@@ -18,3 +18,4 @@ resources:
   - hass-app.yaml
   - promtail-app.yaml
   - uptime-kuma-app.yaml
+  - ddns-updater-app.yaml
