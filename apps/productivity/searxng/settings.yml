@@ -1,0 +1,53 @@
+# Managed externally — referenced by searxng.existingSettingsSecret in chart 2.x.
+# This is the complete settings.yml file mounted at /etc/searxng/settings.yml.
+# secret_key arrives via $SEARXNG_SECRET, valkey.url via $SEARXNG_VALKEY_URL.
+use_default_settings: true
+general:
+  contact_url: false
+  debug: false
+  donation_url: false
+  enable_metrics: false
+  instance_name: rostor.cloud
+  privacypolicy_url: false
+outgoing:
+  enable_http2: true
+  max_request_timeout: 10
+  pool_connections: 100
+  pool_maxsize: 20
+  request_timeout: 3
+search:
+  autocomplete: ""
+  autocomplete_min: 4
+  default_lang: auto
+  formats:
+    - html
+    - json
+  safe_search: 0
+server:
+  default_http_headers:
+    Referrer-Policy: no-referrer
+    X-Content-Type-Options: nosniff
+    X-Robots-Tag: noindex, nofollow
+  forwarded_for: X-Forwarded-For
+  image_proxy: true
+  limiter: false
+  method: POST
+  port: 8080
+  public_instance: false
+  real_ip:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+ui:
+  infinite_scroll: false
+  query_in_title: false
+  static_use_hash: true
+engines:
+  - name: google cse
+    disabled: true
+  - name: google cse images
+    disabled: true
+  - name: google news
+    disabled: true
+  - name: google scholar
+    disabled: true
