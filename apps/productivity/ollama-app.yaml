@@ -7,8 +7,8 @@ spec:
   project: default
   sources:
     - repoURL: https://helm.otwld.com
-      chart: ollama 
-      targetRevision: 1.97.0
+      chart: ollama
+      targetRevision: 1.98.0
       helm:
         valueFiles:
           - $values/apps/productivity/ollama/values.yaml
@@ -20,7 +20,7 @@ spec:
       path: apps/productivity/ollama
   destination:
     server: https://kubernetes.default.svc
-    namespace: ollama 
+    namespace: ollama
   syncPolicy:
     automated:
       prune: true
