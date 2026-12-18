@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://charts.longhorn.io
       chart: longhorn
-      targetRevision: 1.13.0
+      targetRevision: 1.13.1
       helm:
         valueFiles:
           - $values/apps/infra/longhorn/values.yaml
@@ -29,11 +29,6 @@ spec:
       - CreateNamespace=true
       - ServerSideApply=true
   ignoreDifferences:
-    # Longhorn normalises these server-side and the result can never match the
-    # manifest: the nfsOptions query string is percent-encoded, pollInterval is
-    # rewritten as a Go duration (5m -> 5m0s), and syncRequestedAt is stamped by
-    # the controller on every sync request. Left alone this is a permanent
-    # OutOfSync.
     - group: longhorn.io
       kind: BackupTarget
       jsonPointers:
