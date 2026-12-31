@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://repo.helmforge.dev
       chart: bulwark-mail
-      targetRevision: 1.3.4
+      targetRevision: 1.3.5
       helm:
         valueFiles:
           - $values/apps/productivity/bulwark-mail/values.yaml
