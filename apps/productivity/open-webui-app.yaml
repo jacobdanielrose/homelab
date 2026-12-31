@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://open-webui.github.io/helm-charts
       chart: open-webui
-      targetRevision: 19.1.1-dev.1143.1
+      targetRevision: 20.2.0
       helm:
         valueFiles:
           - $values/apps/productivity/open-webui/values.yaml
