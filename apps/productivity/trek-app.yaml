@@ -6,18 +6,15 @@ metadata:
 spec:
   project: default
   sources:
-    # Official TREK chart. Chart source:
-    # https://github.com/liketrek/TREK/tree/main/charts/trek
     - repoURL: https://chart.liketrek.com
       chart: trek
-      targetRevision: 5.3.0
+      targetRevision: 5.3.1
       helm:
         valueFiles:
           - $values/apps/productivity/trek/values.yaml
     - repoURL: https://github.com/jacobdanielrose/homelab.git
       targetRevision: HEAD
       ref: values
-    # Extra manifests for this app (Certificate, Ingress, SealedSecret).
     - repoURL: https://github.com/jacobdanielrose/homelab.git
       targetRevision: HEAD
       path: apps/productivity/trek
