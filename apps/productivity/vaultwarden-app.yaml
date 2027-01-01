@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://guerzon.github.io/vaultwarden
       chart: vaultwarden
-      targetRevision: 0.46.4
+      targetRevision: 0.46.5
       helm:
         valueFiles:
           - $values/apps/productivity/vaultwarden/values.yaml
@@ -26,8 +26,6 @@ spec:
       kind: PersistentVolumeClaim
       jsonPointers:
         - /spec/volumeName
-    # The chart renders no pod-level securityContext; the API server defaults it
-    # to an empty map, which ArgoCD reports as a permanent diff.
     - group: apps
       kind: StatefulSet
       jsonPointers:
